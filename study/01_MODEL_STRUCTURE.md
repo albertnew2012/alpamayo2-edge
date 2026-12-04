@@ -27,24 +27,24 @@ The 6-candidate data flow of pipeline 3-1, traced tensor by tensor: [12 — pipe
   cam 6 front tele  30° ┘ −2, −1, −0.5, −0.1, 0 s    −1.9 … 0 s, t0 ego frame   plain text, supplied
   cam 0/2 cross L/R 120° ┐ 3 frames each             xyz [20,3] rot [20,3,3]    by the caller (the
   cam 3/5 rear L/R   70° ┘ −1, −0.1, 0 s                     │                  dataset has none)
-  1080×1920 uint8, actual capture times kept         DeltaTrajectoryTokenizer            │
+  1080×1920 uint8, actual capture times kept         DeltaTrajectoryTokenizer             │
                 │                                    19 Δ × (dx,dy,dz) → 57 bins          │
-   sort camera→time, bicubic resize IN uint8:        <i0>…<i999> (0.8 cm xy step)          │
-   front/tele → 320×576 (184 320 px)                          │                           │
-   others     → 224×416 ( 93 184 px)                          │                           │
+   sort camera→time, bicubic resize IN uint8:        <i0>…<i999> (0.8 cm xy step)         │
+   front/tele → 320×576 (184320 px)                           │                           │
+   others     → 224×416 ( 93184 px)                           │                           │
    normalize (x/255−0.5)/0.5, patchify 16×16                  │                           │
                 ▼                                             │                           │
-   pixel_values [11 568, 768]   grid_thw [22, 3]              │                           │
+   pixel_values [11568, 768]    grid_thw [22, 3]              │                           │
                 │                                             │                           │
    SigLIP2 ViT   27 blocks × 1152, attention within an image  │                           │
    412.65 M      learned 16×16 position grid resized per image│                           │
-                ▼  [11 568, 1152]                             │                           │
+                ▼  [11568, 1152]                              │                           │
    projector     LN → 2×2 merge (4608) → 11520 → GELU → 2048  │                           │
-   76.69 M       ▼  [2 892, 2048]  (180 per front/tele frame, │                           │
+   76.69 M       ▼  [2892, 2048]   (180 per front/tele frame, │                           │
                      91 per side/rear frame)                  │                           │
                 └──────────────────────┬──────────────────────┴───────────────────────────┘
                                        ▼
-     PROMPT [1, 3 261] = 2 892 image + 57 history + 312 text  ← measured
+     PROMPT [1, 3261] = 2892 image + 57 history + 312 text   ← measured
      system · per camera "Front camera: " then per frame "<t=-2.0s><|vision_start|>[pads]<|vision_end|>"
      · <|traj_history_start|> 57 × <|traj_history|> <|traj_history_end|> · "Navigation input is: …"
      · task sentence · <|im_end|> · <|im_start|>assistant\n<think></think>
@@ -52,22 +52,22 @@ The 6-candidate data flow of pipeline 3-1, traced tensor by tensor: [12 — pipe
        masked_scatter: image embeddings over <|image_pad|>; fuse_traj_tokens: the 57
        <|traj_history|> ids are overwritten with history bin ids (vocabulary, not embeddings)
                                        │
-╔══════════════════════════════════════▼══════════════════════════════════════════════════╗
-║ VLM text decoder  —  Cosmos3-Edge (Nemotron-style, Llama-derived)          self.vlm      ║
-║ 28 layers · width 2048 · GQA 16 q / 8 kv heads · head_dim 128 · MLP 9216 relu² (no gate) ║
-║ interleaved M-RoPE [24,20,20] θ=1e8 · vocab 135 168 · lm_head untied       2.45 B (92.5%) ║
-║ ► prefill prompt[:-1] ONCE (138 ms), cache replicated per CoT (shared prefill)           ║
-║ ► sample: top_p 0.98, T 0.6; 4000 trajectory bins and <|im_end|> forced to −inf         ║
-║ ► StopAfterEOS: stop one step after <|traj_future_start|> so the anchor is in the cache  ║
-╚══════════════════════════════════════╤══════════════════════════════════════════════════╝
+╔══════════════════════════════════════▼════════════════════════════════════════════════════╗
+║ VLM text decoder  —  Cosmos3-Edge (Nemotron-style, Llama-derived)          self.vlm       ║
+║ 28 layers · width 2048 · GQA 16 q / 8 kv heads · head_dim 128 · MLP 9216 relu² (no gate)  ║
+║ interleaved M-RoPE [24,20,20] θ=1e8 · vocab 135168 · lm_head untied        2.45 B (92.5%) ║
+║ ► prefill prompt[:-1] ONCE (138 ms), cache replicated per CoT (shared prefill)            ║
+║ ► sample: top_p 0.98, T 0.6; 4000 trajectory bins and <|im_end|> forced to −inf           ║
+║ ► StopAfterEOS: stop one step after <|traj_future_start|> so the anchor is in the cache   ║
+╚══════════════════════════════════════╤════════════════════════════════════════════════════╝
                                        │ 23 tokens generated (incl. anchor), 17 ms/token
           CoT: "Slow down and turn right at the intersection to follow our route,
                 as the lead vehicle has cleared our path."
                                        │
-                ┌──────────────────────┴───────────────────────┐
-                │ KV cache: 28 × (K, V), each [1, 8, 3 284, 128] │  read 10×, written once;
+                ┌──────────────────────┴─────────────────────────┐
+                │ KV cache: 28 × (K, V), each [1, 8, 3284, 128]  │   read 10×, written once;
                 │ 112 KiB per token → 359 MiB                    │  crop()ped back after
-                └──────────────────────┬───────────────────────┘  every Euler step
+                └──────────────────────┬─────────────────────────┘  every Euler step
                                        │
    ┌───────────────────────────────────┴────────────────────────────────────────────────┐
    │   FLOW MATCHING (FlowMatching._euler, 10 steps, t: 0 → 1)              self.expert │
@@ -75,14 +75,14 @@ The 6-candidate data flow of pipeline 3-1, traced tensor by tensor: [12 — pipe
    │   x₀ ~ N(0, I) [1, 64, 2]   own torch.Generator(seed)                              │
    │      │                                                                             │
    │   action_in_proj  0.56 M: per channel 10 log-freq sin/cos (+√2), + t → 60 feats    │
-   │      │            MLP 60→512→512→512 (SiLU, RMSNorm) → LayerNorm   [1, 64, 512]     │
+   │      │            MLP 60→512→512→512 (SiLU, RMSNorm) → LayerNorm   [1, 64, 512]    │
    │      ▼                                                                             │
    │   expert decoder 198.2 M: 28 layers × width 512, MLP 3840 relu²                    │
    │      q 512→2048 (16×128), k/v 512→1024 (8×128) — the VLM's KV geometry             │
-   │      layer i attends [VLM layer i cache (3 284) ; own 64 K/V], NON-causal          │
+   │      layer i attends [VLM layer i cache (3284) ; own 64 K/V], NON-causal           │
    │      positions 728…791 (= right after the anchor, + rope_delta)                    │
    │      ▼                                                                             │
-   │   action_out_proj Linear 512→2 → v [1, 64, 2];   x ← x + 0.1·v   (×10)              │
+   │   action_out_proj Linear 512→2 → v [1, 64, 2];   x ← x + 0.1·v   (×10)             │
    └───────────────────────────────────┬────────────────────────────────────────────────┘
                                        ▼
    x₁ [1, 64, 2] = normalized (accel, curvature) per 0.1 s step
@@ -151,25 +151,25 @@ projections) are **0.56 M — 0.021 %**.
 
 ### One layer of each stack
 
-| stack | tensor | shape | params |
-|---|---|---|---|
-| **vision layer** (×27, 15.24 M) | `self_attn.{q,k,v,out}_proj` | `[1152, 1152]` + bias | 4 × 1.33 M |
-| | `mlp.fc1` / `mlp.fc2` | `[4304, 1152]` / `[1152, 4304]` + bias | 9.92 M |
-| | `layer_norm1/2` | `[1152]` w + b | |
-| **projector** (76.69 M) | `norm` | LayerNorm(1152) | |
-| | `linear_fc1` | `[11520, 4608]` + bias | 53.10 M |
-| | `linear_fc2` | `[2048, 11520]` + bias | 23.60 M |
-| **VLM decoder layer** (×28, 50.34 M) | `q_proj` / `o_proj` | `[2048, 2048]` / `[2048, 2048]` | 8.39 M |
-| | `k_proj`, `v_proj` | `[1024, 2048]` | 4.19 M |
-| | `mlp.fc1` / `mlp.fc2` | `[9216, 2048]` / `[2048, 9216]` | 37.75 M |
-| | `input_layernorm`, `post_attention_layernorm` | RMSNorm `[2048]` | |
-| **expert layer** (×28, 7.08 M) | `q_proj` / `o_proj` | `[2048, 512]` / `[512, 2048]` | 2.10 M |
-| | `k_proj`, `v_proj` | `[1024, 512]` | 1.05 M |
-| | `mlp.fc1` / `mlp.fc2` | `[3840, 512]` / `[512, 3840]` | 3.93 M |
-| **action_in_proj** (0.56 M) | `encoder.trunk.0` | Linear 60→512 | |
-| | `trunk.2/5` RMSNorm, `trunk.3/6` | Linear 512→512 ×2 | |
-| | `norm` | LayerNorm(512) | |
-| **action_out_proj** | `weight`, `bias` | `[2, 512]`, `[2]` | 1,026 |
+| stack                                       | tensor                                            | shape                                      | params      |
+| ------------------------------------------- | ------------------------------------------------- | ------------------------------------------ | ----------- |
+| **vision layer** (×27, 15.24 M)      | `self_attn.{q,k,v,out}_proj`                    | `[1152, 1152]` + bias                    | 4 × 1.33 M |
+|                                             | `mlp.fc1` / `mlp.fc2`                         | `[4304, 1152]` / `[1152, 4304]` + bias | 9.92 M      |
+|                                             | `layer_norm1/2`                                 | `[1152]` w + b                           |             |
+| **projector** (76.69 M)               | `norm`                                          | LayerNorm(1152)                            |             |
+|                                             | `linear_fc1`                                    | `[11520, 4608]` + bias                   | 53.10 M     |
+|                                             | `linear_fc2`                                    | `[2048, 11520]` + bias                   | 23.60 M     |
+| **VLM decoder layer** (×28, 50.34 M) | `q_proj` / `o_proj`                           | `[2048, 2048]` / `[2048, 2048]`        | 8.39 M      |
+|                                             | `k_proj`, `v_proj`                            | `[1024, 2048]`                           | 4.19 M      |
+|                                             | `mlp.fc1` / `mlp.fc2`                         | `[9216, 2048]` / `[2048, 9216]`        | 37.75 M     |
+|                                             | `input_layernorm`, `post_attention_layernorm` | RMSNorm `[2048]`                         |             |
+| **expert layer** (×28, 7.08 M)       | `q_proj` / `o_proj`                           | `[2048, 512]` / `[512, 2048]`          | 2.10 M      |
+|                                             | `k_proj`, `v_proj`                            | `[1024, 512]`                            | 1.05 M      |
+|                                             | `mlp.fc1` / `mlp.fc2`                         | `[3840, 512]` / `[512, 3840]`          | 3.93 M      |
+| **action_in_proj** (0.56 M)           | `encoder.trunk.0`                               | Linear 60→512                             |             |
+|                                             | `trunk.2/5` RMSNorm, `trunk.3/6`              | Linear 512→512 ×2                        |             |
+|                                             | `norm`                                          | LayerNorm(512)                             |             |
+| **action_out_proj**                   | `weight`, `bias`                              | `[2, 512]`, `[2]`                      | 1,026       |
 
 No biases anywhere in either text stack (`attention_bias=False`, `mlp_bias=False`); the
 vision tower and projector do have biases. 44 % of an expert layer is attention
@@ -201,8 +201,8 @@ the VLM's cache with full-width heads.
 ## 2. Projector — a 2×2 merger with a very wide MLP
 
 ```
-[11 568, 1152] --LayerNorm(1152)--> --view(-1, 4·1152)--> [2 892, 4608]
-               --Linear 4608→11520--> GELU --Linear 11520→2048--> [2 892, 2048]
+[11568, 1152] --LayerNorm(1152)--> --view(-1, 4·1152)--> [2892, 4608]
+               --Linear 4608→11520--> GELU --Linear 11520→2048--> [2892, 2048]
 ```
 
 The LayerNorm is applied **per patch before** grouping (`use_postshuffle_norm=False`). The
@@ -214,22 +214,22 @@ One LLM token therefore covers a 32×32 pixel block of the *resized* image.
 
 ## 3. Token layout of the driving prompt (from `02_prompt_and_tokens.py`)
 
-| # | camera | label | resized | grid (t,h,w) | patches | LLM tokens |
-|---|---|---|---|---|---|---|
-| 0–2 | Front left (0) | −1.0 / −0.1 / 0.0 s | 224 × 416 | (1, 14, 26) | 364 | **91** each |
-| 3–7 | Front (1) | −2.0 / −1.0 / −0.5 / −0.1 / 0.0 s | 320 × 576 | (1, 20, 36) | 720 | **180** each |
-| 8–10 | Front right (2) | −1.0 / −0.1 / 0.0 s | 224 × 416 | (1, 14, 26) | 364 | 91 |
-| 11–13 | Rear left (3) | −1.0 / −0.1 / 0.0 s | 224 × 416 | (1, 14, 26) | 364 | 91 |
-| 14–16 | Rear right (5) | −1.0 / −0.1 / 0.0 s | 224 × 416 | (1, 14, 26) | 364 | 91 |
-| 17–21 | Front tele (6) | −2.0 / −1.0 / −0.5 / −0.1 / 0.0 s | 320 × 576 | (1, 20, 36) | 720 | 180 |
-| | **total** | | | | **11 568** | **2 892** |
+| #      | camera          | label                                 | resized    | grid (t,h,w) | patches          | LLM tokens         |
+| ------ | --------------- | ------------------------------------- | ---------- | ------------ | ---------------- | ------------------ |
+| 0–2   | Front left (0)  | −1.0 / −0.1 / 0.0 s                 | 224 × 416 | (1, 14, 26)  | 364              | **91** each  |
+| 3–7   | Front (1)       | −2.0 / −1.0 / −0.5 / −0.1 / 0.0 s | 320 × 576 | (1, 20, 36)  | 720              | **180** each |
+| 8–10  | Front right (2) | −1.0 / −0.1 / 0.0 s                 | 224 × 416 | (1, 14, 26)  | 364              | 91                 |
+| 11–13 | Rear left (3)   | −1.0 / −0.1 / 0.0 s                 | 224 × 416 | (1, 14, 26)  | 364              | 91                 |
+| 14–16 | Rear right (5)  | −1.0 / −0.1 / 0.0 s                 | 224 × 416 | (1, 14, 26)  | 364              | 91                 |
+| 17–21 | Front tele (6)  | −2.0 / −1.0 / −0.5 / −0.1 / 0.0 s | 320 × 576 | (1, 20, 36)  | 720              | 180                |
+|        | **total** |                                       |            |              | **11568** | **2892**    |
 
-| token class | count |
-|---|---|
-| image (`<|image_pad|>`, id 19) | 2 892 |
-| history placeholders → bins | 57 |
-| other text and specials | 312 |
-| **prompt** | **3 261** |
+| token class                  | count           |
+| ---------------------------- | --------------- |
+| image (`<                    | image_pad       |
+| history placeholders → bins | 57              |
+| other text and specials      | 312             |
+| **prompt**             | **3261** |
 
 The prompt, with image pads collapsed (exact, from `study/outputs/prompt_collapsed.txt`):
 
@@ -280,15 +280,15 @@ four lowest frequencies 60–63) take t.
 
 Positions from `get_rope_index` (measured):
 
-| token | seq idx | (t, h, w) |
-|---|---|---|
-| last token before image 0 | 33 | (33, 33, 33) |
-| image 0 first token | 34 | (34, 34, 34) |
-| image 0 end of row 0 | 46 | (34, 34, 46) |
-| image 0 start of row 1 | 47 | (34, 35, 34) |
-| image 0 last token | 124 | (34, 40, 46) |
-| first token after image 0 | 125 | **(47, 47, 47)** |
-| last prompt token | 3 260 | (704, 704, 704) |
+| token                     | seq idx | (t, h, w)              |
+| ------------------------- | ------- | ---------------------- |
+| last token before image 0 | 33      | (33, 33, 33)           |
+| image 0 first token       | 34      | (34, 34, 34)           |
+| image 0 end of row 0      | 46      | (34, 34, 46)           |
+| image 0 start of row 1    | 47      | (34, 35, 34)           |
+| image 0 last token        | 124     | (34, 40, 46)           |
+| first token after image 0 | 125     | **(47, 47, 47)** |
+| last prompt token         | 3260   | (704, 704, 704)        |
 
 An image of h×w LLM tokens advances the text position by **max(h, w)**, not h·w (13
 for a 7×13 image, 18 for 10×18). So the 3,261-token prompt ends at position 704 and
@@ -306,15 +306,13 @@ Per layer: `RMSNorm → GQA attention → residual → RMSNorm → MLP → resid
   Nemotron/Minitron squared-ReLU design, not SwiGLU.
 - **Vocabulary 135,168** rows (embedding and untied lm_head, 276.8 M each = 20.9 % of the
   model between them):
-
-  | ids | content |
-  |---|---|
-  | 0–131,071 | base tokenizer (Mistral-Tekken style: `<unk>`=0 pad, `<s>`, `[INST]`, `<|im_start|>`=10, `<|im_end|>`=11 eos, `<think>`=12, `</think>`=13, `<|image_pad|>`=19, `<|vision_start|>`=20 …) |
-  | 131,072–132,071 | `<i0>`…`<i999>` history bins |
-  | 132,072–135,071 | `<i1000>`…`<i3999>` future bins (3000) |
-  | 135,072–135,101 | 30 driving specials: `<|traj_history_start|>`=135,077, `<|traj_history_end|>`=135,079, `<|traj_future_start|>`=135,084 (**the expert anchor**), `<|traj_history|>`=135,087, `<|traj_future|>`=135,088, `<|route_*|>`, `<|question_*|>`, `<|cot_*|>`, `<|meta_action_*|>`, `<|box_*|>` … |
-  | 135,102–135,167 | padding rows (tokenizer length is 135,102) |
-
+  | ids              | content                                                                        |
+  | ---------------- | ------------------------------------------------------------------------------ |
+  | 0–131,071       | base tokenizer (Mistral-Tekken style: `<unk>`=0 pad, `<s>`, `[INST]`, `< |
+  | 131,072–132,071 | `<i0>`…`<i999>` history bins                                              |
+  | 132,072–135,071 | `<i1000>`…`<i3999>` future bins (3000)                                    |
+  | 135,072–135,101 | 30 driving specials: `<                                                        |
+  | 135,102–135,167 | padding rows (tokenizer length is 135,102)                                     |
 - **KV cache**: 28 layers × 2 (K, V) × 8 heads × 128 × 2 bytes = **112 KiB per token**.
   The example's 3,284-token cache (prompt + CoT + anchor) is **359 MiB per CoT**.
 
@@ -356,9 +354,9 @@ key.
 
 ```
 queries:  64 action tokens                    [B*, 16 heads, 64, 128]
-keys:     VLM layer-i cache [prompt + CoT]   ┐ [B*, 8, 3 284, 128]   (frozen, from the VLM)
+keys:     VLM layer-i cache [prompt + CoT]   ┐ [B*, 8, 3284, 128]    (frozen, from the VLM)
           ⊕ the expert's own 64 keys         ┘ [B*, 8,    64, 128]   (written, then cropped)
-mask:     4-D float [B*, 1, 64, 3 284 + 64]: 0 = visible; −inf for left padding and for cache
+mask:     4-D float [B*, 1, 64, 3284 + 64]: 0 = visible; −inf for left padding and for cache
           columns beyond a row's own anchor (other rows' longer CoTs)
 causal:   no — every action token sees every other one (is_causal=False)
 positions: 3 × [B*, 64]: offset + 0…63 + rope_delta, all three M-RoPE components equal
@@ -414,14 +412,14 @@ inference masks them: the trajectory always comes from the continuous expert.
 
 ## 10. Numbers worth memorising
 
-| | |
-|---|---|
-| total | **2.651 B**, 5.30 GB bf16 on disk and resident |
-| VLM | 2.452 B: ViT 413 M + projector 77 M + decoder 1.41 B + embed/lm_head 2 × 277 M |
-| expert | **198.8 M**, 28 × 512, attention in VLM geometry |
-| prompt | **3,261** tokens (2,892 image) for 22 frames from 6 cameras |
-| history | 20 poses → **57** tokens (19 deltas × 3) |
-| CoT | ~20–35 tokens, then `<|traj_future_start|>` |
-| KV cache | 112 KiB/token, **359 MiB** per CoT on the example |
-| action | **64 × (accel, curvature)**, 10 Euler steps, 6.4 s at 10 Hz |
-| peak VRAM | 9.2 GB with 6 candidates (eager), weights 5.3 GB |
+|           |                                                                                 |
+| --------- | ------------------------------------------------------------------------------- |
+| total     | **2.651 B**, 5.30 GB bf16 on disk and resident                            |
+| VLM       | 2.452 B: ViT 413 M + projector 77 M + decoder 1.41 B + embed/lm_head 2 × 277 M |
+| expert    | **198.8 M**, 28 × 512, attention in VLM geometry                         |
+| prompt    | **3,261** tokens (2,892 image) for 22 frames from 6 cameras               |
+| history   | 20 poses → **57** tokens (19 deltas × 3)                                |
+| CoT       | ~20–35 tokens, then `<                                                         |
+| KV cache  | 112 KiB/token, **359 MiB** per CoT on the example                         |
+| action    | **64 × (accel, curvature)**, 10 Euler steps, 6.4 s at 10 Hz              |
+| peak VRAM | 9.2 GB with 6 candidates (eager), weights 5.3 GB                                |

@@ -1,0 +1,5 @@
+# chosen by select_train_scenes.py from screen_baseline: incident rate, reward spread, low reward
+clipgt-39973d65-0c1a-4401-91a0-f0c389e15688
+clipgt-97a2e621-a27b-4b87-9a58-b6b740fc1b4e
+clipgt-c7c58600-14c3-4be0-90b9-7a8341511be1
+clipgt-04749bb9-9b37-495b-bed0-77f0e33ac7da

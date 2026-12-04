@@ -9,13 +9,13 @@ the README example, RTX 3090, model call only (inputs already on the GPU). Full 
 
 | part | eager, 1 CoT (23 tokens) | what bounds it |
 |---|---|---|
-| CPU `prepare_model_inputs` | **1 442 ms** (not in the call) | bicubic resize of 22 × 1080p frames, processor, tokenization |
-| vision tower + prefill (3 260 tokens) | 295 ms | compute: ≈10 TFLOP of dense matmul at roughly the 3090's BF16 tensor-core peak |
+| CPU `prepare_model_inputs` | **1442 ms** (not in the call) | bicubic resize of 22 × 1080p frames, processor, tokenization |
+| vision tower + prefill (3260 tokens) | 295 ms | compute: ≈10 TFLOP of dense matmul at roughly the 3090's BF16 tensor-core peak |
 | CoT decode | 425 ms = **18.5 ms/token** | Python + kernel-launch overhead: the weights (3.4 GB incl. lm_head) + 0.36 GB cache can be read in ≈4 ms, the remaining ≈14 ms is launching hundreds of small eager kernels per token from Python |
 | expert, 10 Euler steps | 196 ms = 19.6 ms/step | memory traffic: every step re-concatenates the whole cache (`DynamicCache.update`) in FP32 (the expert's activations are FP32 under autocast) and expands KV heads for SDPA |
 | **model call** | **934 ms** median | |
 
-With 6 CoTs (33 tokens, the longest CoT sets the length): 1 455 ms; prefill is unchanged
+With 6 CoTs (33 tokens, the longest CoT sets the length): 1455 ms; prefill is unchanged
 (shared), decode 630 ms, expert 515 ms; peak memory 9.21 GB.
 
 ## 2. What `enable_acceleration` installs
@@ -51,9 +51,9 @@ Determinism tricks worth reading in the code:
 | configuration | model call (median) | speedup | peak memory |
 |---|---|---|---|
 | eager, SDPA, 1 CoT (the default) | 934 ms | 1.00× | 6.18 GB |
-| eager, `flash_attention_2`, 1 CoT | 1 061 ms | **0.88×** | 11.55 GB |
+| eager, `flash_attention_2`, 1 CoT | 1061 ms | **0.88×** | 11.55 GB |
 | **`--accel tuned`, 1 CoT** | **420 ms** | **2.22×** | 6.21 GB |
-| eager, SDPA, 6 CoTs | 1 455 ms | 1.00× (6-CoT baseline) | 9.21 GB |
+| eager, SDPA, 6 CoTs | 1455 ms | 1.00× (6-CoT baseline) | 9.21 GB |
 | **`--accel tuned`, 6 CoTs** | **898 ms** | **1.62×** | 9.13 GB |
 
 Eager FA2 is *slower* than SDPA on this GPU (decode 23.5 vs 18.5 ms/token) and peaks almost

@@ -1,0 +1,2 @@
+# the scene where the released Edge fails (lane becomes a right-turn lane; off-road ~3 s into the drive)
+clipgt-39973d65-0c1a-4401-91a0-f0c389e15688

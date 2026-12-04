@@ -43,6 +43,8 @@ are not a paired comparison. Per clip (Wilcoxon signed-rank, two-sided):
 | Edge (oracle) vs A1.5 (no route, its default) | ADE@6.4 s cand. 1 | 13 / 21 | −0.189 m | 0.61 |
 | Edge vs A1.5 + CFG, both oracle route | ADE@6.4 s cand. 1 | 11 / 21 | −0.049 m | 0.92 |
 
+**Most of these clips were training clips.** The dataset's `splits/alpamayo_aligned.parquet` (found 2026-11-24) marks 19 of the 21 as `train` for the Alpamayo models; only `ea7bbd31` and `030c760c` are `test`. Treat this comparison as fit-to-training-data, not held-out accuracy. The held-out evaluation is in [14](14_CAMERA_INTRINSICS.md) (NVIDIA's `challenging_scenarios` set).
+
 **On these 21 clips the two models are statistically indistinguishable.** Edge does as well
 as Alpamayo 1.5 at a quarter of the parameters (2.65 B vs 11.08 B) and, on this machine,
 25× less wall time (1.19 s vs 30.2 s per 6-candidate call — A1.5's number is dominated by
@@ -114,7 +116,7 @@ That is a trade-off, not a bug in either:
 
 - More clips (the dataset has 306 k). The per-clip difference in ADE@6.4 s has a robust
   spread of ~0.73 m (MAD-based; 1.36 m standard deviation), so resolving a 0.1 m difference
-  at 80 % power takes roughly **400–1 500 paired clips**; 21 can only detect ~0.4 m or more.
+  at 80 % power takes roughly **400–1500 paired clips**; 21 can only detect ~0.4 m or more.
 - A route source that is not derived from the future (map-matched navigation); the
   roundabout clip shows what a crude heuristic does.
 - A1.5 fully on a GPU that holds it, for a timing comparison that is about the models.

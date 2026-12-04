@@ -1,0 +1,9 @@
+# @package _global_
+# Point AlpaSim's runtime at the Edge RL driver served by study/closed_loop/run_closed_loop.py.
+# A YAML merge is needed: Hydra cannot override the null default of wizard.external_services
+# from the command line. Loaded with
+#   hydra.searchpath=[file://<repo>/study/closed_loop/alpasim_configs] +edge_rl=external_driver
+wizard:
+  external_services:
+    driver:
+      - "localhost:6789"

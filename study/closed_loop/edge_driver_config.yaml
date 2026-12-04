@@ -1,0 +1,34 @@
+log_level: INFO
+model:
+  model_type: alpamayo2_edge
+  checkpoint_path: nvidia/Alpamayo2-Edge
+  device: cuda
+  force_determinism: false
+  image_decode_device: cpu
+  num_trajectory_samples: 1
+  trajectory_candidate_microbatch_size: null
+  diffusion_expert_cuda_graph: false
+  diffusion_expert_cuda_graph_max_graphs: 1
+  trajectory_selection:
+    strategy: ALWAYS_FIRST
+    max_num_distance_points: 64
+    skip_first_n_distance_points: 0
+host: 0.0.0.0
+port: ???
+inference:
+  use_cameras:
+    - camera_cross_left_120fov
+    - camera_front_wide_120fov
+    - camera_cross_right_120fov
+    - camera_rear_left_70fov
+    - camera_rear_right_70fov
+    - camera_front_tele_30fov
+  max_batch_size: 1
+  subsample_factor: 1
+  context_length: 21
+route:
+  use_waypoint_commands: false
+output_dir: null
+trajectory_optimizer:
+  enabled: false
+plot_debug_images: false

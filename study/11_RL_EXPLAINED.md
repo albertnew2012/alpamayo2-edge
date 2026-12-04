@@ -9,6 +9,7 @@ driving?
 | script | [`scripts/17_rl_toy.py`](scripts/17_rl_toy.py), CPU only, ~10 s |
 | debug config | **3-10** in `.vscode/launch.json` (`justMyCode` + `stopOnEntry`) |
 | outputs | `outputs/rl_toy.png`, `outputs/rl_toy.json` |
+| line by line | [21_RL_TOY_WALKTHROUGH.md](21_RL_TOY_WALKTHROUGH.md): every section of the script with shapes, Debug Console checks and measured variants |
 
 ## 1. The toy
 
@@ -61,7 +62,7 @@ does nothing to the judge: the judge only supplied the numbers. After this singl
 planner's average offset for `c = 0.4` moves from 1.707 to 1.720 m, toward the good plans.
 RL repeats this over many scenes (here 800 steps × 64 scenes × 8 plans).
 
-**Result (50 000 fresh scenes, one sampled plan each):**
+**Result (50000 fresh scenes, one sampled plan each):**
 
 | | score | collisions | off-road | distance to the human's offset |
 |---|---|---|---|---|

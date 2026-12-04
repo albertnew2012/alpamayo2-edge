@@ -38,12 +38,12 @@ Related: [03](03_INFERENCE_WALKTHROUGH.md) (the call unrolled), [08](08_EXPERT_A
 ## 0. Background: how reasoning and action are connected
 
 ```
-cameras + ego history + route ──► VLM writes the reasoning, word by word        🎲 text sampling
+cameras + ego history + route ──► VLM writes the reasoning, word by word        [random] text sampling
                                   … "<|traj_future_start|>"   (generation stops here)
                                               │
                          KV cache = prompt (3,261) + reasoning (22) + anchor (1)
                                               │
-noise x₀ ~ N(0, I) ───────────► 10 Euler steps: x ← x + 0.1·v(x, t | whole cache)   🎲 noise
+noise x₀ ~ N(0, I) ───────────► 10 Euler steps: x ← x + 0.1·v(x, t | whole cache)   [random] noise
                                               │
                                     64 × (accel, curvature) → 6.4 s trajectory
 ```

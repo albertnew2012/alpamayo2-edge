@@ -19,14 +19,14 @@ clips, optionally accelerate it with `torch.compile` + CUDA graphs.
 ## The 60-second mental model
 
 ```
-6 cams × (5 or 3) frames ──► SigLIP2 ViT (413 M) ─► projector (77 M) ──┐ 2 892 image tokens
+6 cams × (5 or 3) frames ──► SigLIP2 ViT (413 M) ─► projector (77 M) ──┐ 2892 image tokens
 20 ego poses ──────────────► 57 delta tokens <i0..i999> ───────────────┤
-"Navigation input is: Turn right in 30m" ──────────────────────────────┘ 3 261-token prompt
+"Navigation input is: Turn right in 30m" ──────────────────────────────┘ 3261-token prompt
                                     │
                     Cosmos3-Edge decoder, 28 × 2048 (1.96 B with embeddings)
                     prefill once, then sample the CoT …  "<|traj_future_start|>"
                                     │
-                         KV cache 28 × [8, 3 284, 128]  ── frozen, read 10×
+                         KV cache 28 × [8, 3284, 128]   ── frozen, read 10×
                                     │
 noise [64, 2] ──► action_in_proj ──► expert 28 × 512, layer i attends cache i ──► v [64, 2]
                          ▲                                                          │
@@ -56,6 +56,17 @@ Picture version: [`diagrams/alpamayo2_edge_architecture.svg`](diagrams/alpamayo2
 | 09 | [Reasoning-tampering study](09_REASONING_ACTION_STUDY.md) | force the reasoning by hand, keep everything else fixed: direction follows the route, "stop" in the reasoning overrides speed, other words do nothing |
 | 10 | [Data workflow](10_DATA_WORKFLOW.md) | clip id → streamed videos and poses → chat prompt → resized, patchified tensors; what `pixel_values [11568, 768]` is and how it is ordered |
 | 11 | [RL explained](11_RL_EXPLAINED.md) | what reinforcement learning is, shown on a 3-weight toy planner, and how Qwen-Drive's RL stage maps onto it |
+| 12 | [Closed loop: eval + GRPO, key steps](12_CLOSED_LOOP_RL.md) | Edge driving in AlpaSim as an external driver; Flow-GRPO SDE log-probs on the expert; AlpaGym's reward and episode recipe; fitting it on one 3090 |
+| 13 | [Closed loop: report](13_CLOSED_LOOP_RL_REPORT.md) | baseline closed-loop results, the GRPO run, before vs after on 12 scenes |
+| 14 | [Camera intrinsics](14_CAMERA_INTRINSICS.md) | Edge never reads calibration; held-out validation on NVIDIA's challenging-scenarios set; the same scenes re-rendered through other lenses and what that does to the plans |
+| 15 | [Camera placement and configurations](15_CAMERA_PLACEMENT_AND_CONFIGS.md) | no extrinsics either; pitch, yaw, roll, missing and swapped cameras on held-out samples; the fleet's own mounting spread; can Edge run on another rig, and how to adapt one |
+| 16 | [Fine-tuning the expert](16_FINE_TUNING_THE_EXPERT.md) | expert-only vs VLM training; measured: an expert-only change leaves the VLM and its reasoning bit-identical; what can still break; what a training step needs |
+| **17** | [Open loop vs closed loop](17_OPEN_VS_CLOSED_LOOP.md) | why a policy with the best open-loop error can leave the road every time: compounding error, regression dilution, copycat; a CPU toy where BC fails and DAgger / GRPO fix it (config 6a) |
+| **18** | [Why Edge drove off a straight road](18_HARD_SCENE_DIAGNOSIS.md) | the left-drift failure on clipgt-39973d65 taken apart one factor at a time: harness vs model, yaw-rate signature, reasoning, ego history |
+| 19 | [GRPO run 2](19_GRPO_RUN_2.md) | closed-loop GRPO again with the lessons of run 1: the model card's harness, a KL to the release, the eval horizon |
+| **20** | [Interview Q&A](20_INTERVIEW_QA.md) | the questions an interviewer asks about driving VLAs and closed-loop RL, each answered with a number measured in this study |
+| 21 | [Pipeline 3-10, line by line](21_RL_TOY_WALKTHROUGH.md) | the RL toy walked through section by section: the judge, `log_prob`, why the judge can't be a loss, the group advantage, before vs after, and six measured variants (no baseline, G = 2, from scratch, ...) |
+| 22 | [One training step, demystified](22_TRAINING_STEP_FAQ.md) | Q&A: which line changes the model, the RL loop as SFT on the model's own tries weighted by advantage, what `log_prob` is (and why it can be > 0), how an advantage becomes a vote, how `backward()` sums per-sample contributions, SGD vs Adam step by step, where gradients live, debugger gotchas |
 | **12** | [Pipeline 3-1, end to end](12_PIPELINE_3-1.md) | the 6-candidate call of 3-1 traced: every tensor from camera frames to 6 trajectories, the KV-cache invariant, one layer of each stack, timings, contrast with π₀.₅ |
 | — | [FIGURES.md](FIGURES.md) | all figures inline (Ctrl+Shift+V) |
 
@@ -68,7 +79,7 @@ Picture version: [`diagrams/alpamayo2_edge_architecture.svg`](diagrams/alpamayo2
 | **3-1** | 22 cameras, six candidates in BEV vs the logged path, diversity split | 1 min |
 | 3-1b | the same call traced stage by stage: shapes, KV cache, masks, timings ([12](12_PIPELINE_3-1.md)) | 1 min |
 | 3-2 | the parameter tree | 20 s |
-| 3-3 | the 3 261-token prompt, history bins, M-RoPE positions | 30 s |
+| 3-3 | the 3261-token prompt, history bins, M-RoPE positions | 30 s |
 | 3-3b | the data workflow, clip id → model inputs, stage by stage ([10](10_DATA_WORKFLOW.md)) | 1–2 min |
 | **3-4** | **the call unrolled, bit-exact** — the one to step through | 30 s |
 | 3-5a / 3-5b | action space round trips / flow-matching steps | 10 s / 1 min |
@@ -80,6 +91,10 @@ Picture version: [`diagrams/alpamayo2_edge_architecture.svg`](diagrams/alpamayo2
 | 3-7c | paired comparison with Alpamayo 1.5 (run configs **29** and **29b** in `~/Desktop/alpamayo1.5` first, ~1 h each) | 10 s |
 | 3-8 | latency and memory: eager vs accelerated vs FA2 | 5 min |
 | 3-10 / 3-10b | RL in miniature: imitation vs reward training / the math of one update, CPU ([11](11_RL_EXPLAINED.md)) | 10 s / 1 s |
+| 3-11a / 3-11b / 3-11c / 3-11d | held-out validation + lens sweep / quick look / videos / which camera carries the effect ([14](14_CAMERA_INTRINSICS.md)) | ~20 min (+ ~1 min per new clip to download) / 2 min / ~12 min / ~13 min |
+| 3-12a / 3-12b / 3-12c | camera mounting and layout sweep / the fleet's own variation (CPU) / videos ([15](15_CAMERA_PLACEMENT_AND_CONFIGS.md)) | ~15 min / seconds / ~6 min |
+| 3-13 | expert-only fine-tuning: reasoning unchanged, plans moved ([16](16_FINE_TUNING_THE_EXPERT.md)) | 2 min |
+| 5a … 5f | closed loop in AlpaSim: policy checks, smoke test, evaluation, GRPO training, report ([12](12_CLOSED_LOOP_RL.md), [13](13_CLOSED_LOOP_RL_REPORT.md)) | 3 min … hours |
 | 2a | the upstream notebook, executed headless on local weights | 3 min |
 | 4a / 4b / 4c | demo videos: drive-along (6 cameras + BEV + live reasoning), route split-screen, flow-matching animation → [FIGURES.md](FIGURES.md) | 13 / 10 / 2 min |
 
@@ -117,7 +132,7 @@ break, and a question to answer before moving on. Answers are at the bottom; try
 > **Q3.** `accel_std` is 0.6810 in `config.json` but 0.6797 in the loaded model. Why, and
 > what does it cost?
 
-### Session 3 — From pixels and poses to 3 261 tokens (60 min)
+### Session 3 — From pixels and poses to 3261 tokens (60 min)
 
 **Goal:** be able to predict the prompt length of an input before running it.
 
@@ -131,7 +146,7 @@ break, and a question to answer before moving on. Answers are at the bottom; try
 
 > **Q4.** Why does a side camera frame cost 91 tokens and a front frame 180?
 >
-> **Q5.** The prompt is 3 261 tokens long, yet its last token sits at RoPE position 704. Why?
+> **Q5.** The prompt is 3261 tokens long, yet its last token sits at RoPE position 704. Why?
 
 ### Session 4 — The call, unrolled (90 min) ★ the central session
 
@@ -235,7 +250,7 @@ vs eager). 158 tests pass on this machine.
 | parameters | **2.651 B** = VLM 2.452 B (ViT 413 M, projector 77 M, decoder 1.409 B, embed + lm_head 2 × 277 M) + expert **199 M** |
 | weights | 5.30 GB bf16 |
 | inputs | 6 cameras, **22 frames**; 20 poses; one route sentence |
-| prompt | **3 261** tokens = 2 892 image + 57 history + 312 text |
+| prompt | **3261** tokens = 2892 image + 57 history + 312 text |
 | decoder | 28 × 2048, GQA 16 / 8 × 128, relu² MLP 9216, interleaved M-RoPE θ = 1e8 |
 | expert | 28 × 512, attention in the VLM's 16 / 8 × 128 geometry, non-causal |
 | action | 64 × (accel, curvature), 10 Euler steps → **6.4 s** at 10 Hz |
@@ -267,12 +282,12 @@ vs eager). 158 tests pass on this machine.
 ## Open questions (the next experiments)
 
 - ~~A fair head-to-head with Alpamayo 1.5~~ — done on 21 clips, see [07](07_HEAD_TO_HEAD_VS_A15.md).
-  Next: a few hundred clips (≈400–1 500 to resolve 0.1 m) and a route source that is not
+  Next: a few hundred clips (≈400–1500 to resolve 0.1 m) and a route source that is not
   derived from the future.
 - **Steps vs accuracy over many clips**: does 2–3 Euler steps hold across the 21 clips?
   (`--diffusion-steps` in the CLI; `inference_step` in `predict`.)
 - **A perception probe on Edge**: your 1.5 head read 720 image tokens from decoder layer 24
-  of 36. Edge's equivalent is ~layer 18 of 28, 2 892 image tokens, 2048-d, and it sees the
+  of 36. Edge's equivalent is ~layer 18 of 28, 2892 image tokens, 2048-d, and it sees the
   rear.
 - **Is `<NOMINAL>` safe?** On which clips does the model skip reasoning, and is its ADE
   there better or worse than when it reasons?
@@ -303,15 +318,15 @@ away from the fp32-constant result on the example.
 </details>
 
 <details><summary>Q4</summary>
-Per-camera pixel budgets: front/tele frames are resized to 320×576 (163 840–196 608 px),
-side/rear to 224×416 (81 920–98 304 px). Patch 16 → 20×36 or 14×26 patches; the 2×2 merger
+Per-camera pixel budgets: front/tele frames are resized to 320×576 (163840–196608 px),
+side/rear to 224×416 (81920–98304 px). Patch 16 → 20×36 or 14×26 patches; the 2×2 merger
 gives 10×18 = 180 or 7×13 = 91 tokens.
 </details>
 
 <details><summary>Q5</summary>
 M-RoPE: an image of h×w tokens advances the position by max(h, w), not h·w. 22 images
-contribute 2 892 tokens but only 336 positions (10 frames × 18 + 12 frames × 13), so
-<code>rope_delta</code> = 336 − 2 892 = −2556.
+contribute 2892 tokens but only 336 positions (10 frames × 18 + 12 frames × 13), so
+<code>rope_delta</code> = 336 − 2892 = −2556.
 </details>
 
 <details><summary>Q6</summary>

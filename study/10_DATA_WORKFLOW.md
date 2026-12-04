@@ -22,50 +22,50 @@ Related: [01 §3](01_MODEL_STRUCTURE.md) (token layout and M-RoPE), [02_prompt_a
 ```
  clip id + t0 + route sentence
         │
- ① DATASET  nvidia/PhysicalAI-Autonomous-Vehicles (Hugging Face, gated), revision pinned
+ (1) DATASET nvidia/PhysicalAI-Autonomous-Vehicles (Hugging Face, gated), revision pinned
         │   clip_index.parquet: clip id -> chunk (ea7bbd31 -> chunk 727)
         │   one zip per (feature, chunk): camera/<cam>/<cam>.chunk_0727.zip, labels/egomotion/...
         │   physical_ai_av SDK: local HF cache if present, else stream byte ranges from the Hub
         ▼
- ② CAMERAS   6 cameras, mp4 at 30 fps + per-frame timestamps            load_physical_aiavdataset
+ (2) CAMERAS  6 cameras, mp4 at 30 fps + per-frame timestamps            load_physical_aiavdataset
         │   front wide (1), front tele (6): t0 −2, −1, −0.5, −0.1, 0 s  → 5 frames each
         │   cross L/R (0, 2), rear L/R (3, 5): t0 −1, −0.1, 0 s         → 3 frames each
         │   decoder returns the frame AT OR BEFORE each request, with its real timestamp
         │   image_frames [22, 1, 3, 1080, 1920] uint8, camera_indices [22], absolute_timestamps [22]
         ▼
- ③ HISTORY   egomotion interpolated at t0 −1.9 … 0 s (20 poses, 0.1 s apart)
+ (3) HISTORY  egomotion interpolated at t0 −1.9 … 0 s (20 poses, 0.1 s apart)
         │   world frame → ego frame at t0:  xyz' = R0⁻¹ (xyz − xyz0),  R' = R0⁻¹ R
         │   ego_history_xyz [1, 20, 3], ego_history_rot [1, 20, 3, 3]   (last pose = origin, identity)
         ▼
- ④ SAMPLE    validate (counts, dtypes, shapes, finite), sort camera-major then by time
+ (4) SAMPLE   validate (counts, dtypes, shapes, finite), sort camera-major then by time
         ▼                                                                 prepare_model_inputs ↓
- ⑤ MESSAGES  system prompt + user turn: "Front left camera: " <t=-1.0s> [image] <t=-0.1s> [image] …
+ (5) MESSAGES system prompt + user turn: "Front left camera: " <t=-1.0s> [image] <t=-0.1s> [image] …
         │   <|traj_history_start|> 57 × <|traj_history|> <|traj_history_end|>
         │   "Navigation input is: Turn right in 30m"  "Your task: …"
         ▼
- ⑥ TEMPLATE  chat template, enable_thinking=False → text ending "<|im_start|>assistant\n<think></think>"
+ (6) TEMPLATE chat template, enable_thinking=False → text ending "<|im_start|>assistant\n<think></think>"
         │   one <|vision_start|><|image_pad|><|vision_end|> per image (22 pads)
         ▼
- ⑦ RESIZE    per-camera pixel budget → smart_resize (multiples of 32) → bicubic resize IN uint8
+ (7) RESIZE   per-camera pixel budget → smart_resize (multiples of 32) → bicubic resize IN uint8
         │   front/tele 320 × 576 (184,320 px) · side/rear 224 × 416 (93,184 px)
         ▼
- ⑧ PROCESSOR patchify 16 × 16 (block-major 2 × 2), expand each <|image_pad|> to patches/4 tokens,
+ (8) PROCESSOR patchify 16 × 16 (block-major 2 × 2), expand each <|image_pad|> to patches/4 tokens,
         │   normalize (x/255 − 0.5)/0.5
         │   input_ids [1, 3261] · attention_mask · mm_token_type_ids · image_grid_thw [22, 3]
         │   pixel_values [11568, 768] float32
         ▼
- ⑨ HISTORY TOKENS (inside the model) 19 deltas × (dx, dy, dz) → 57 bins → into the 57 slots
+ (9) HISTORY TOKENS (inside the model) 19 deltas × (dx, dy, dz) → 57 bins → into the 57 slots
         ▼
     sample_trajectories_from_data   → vision tower → projector → scatter → M-RoPE → prefill …
 ```
 
-Stages ①–③ are [`load_physical_aiavdataset`](../src/alpamayo2_edge/load_physical_aiavdataset.py);
-④–⑧ are [`prepare_model_inputs`](../src/alpamayo2_edge/helper.py); ⑨ runs at the start of
+Stages (1)–(3) are [`load_physical_aiavdataset`](../src/alpamayo2_edge/load_physical_aiavdataset.py);
+(4)–(8) are [`prepare_model_inputs`](../src/alpamayo2_edge/helper.py); (9) runs at the start of
 [`sample_trajectories_from_data`](../src/alpamayo2_edge/models/alpamayo2_edge.py).
 
 ---
 
-## ① Dataset: where the bytes come from
+## (1) Dataset: where the bytes come from
 
 **Code:** the `physical_ai_av` SDK (`PhysicalAIAVDatasetInterface`, `get_clip_feature`,
 `open_file`), called from `load_physical_aiavdataset`.
@@ -95,7 +95,7 @@ Every clip is ~20 s of video; egomotion runs longer. That bounds t0: it must lea
 camera history (t0 ≥ 2.0 s, checked by the loader), and for evaluation the logged future
 needs t0 + 6.4 s of egomotion.
 
-## ② Camera frames: what is requested, what comes back
+## (2) Camera frames: what is requested, what comes back
 
 **Code:** [`_load_camera_frames`](../src/alpamayo2_edge/load_physical_aiavdataset.py#L59) →
 `camera.decode_images_from_timestamps(requested)` (line 84).
@@ -116,7 +116,7 @@ requested one. Measured lag (how much older the frame is than requested):
 | cross left, cross right | 30.9 ms |
 
 The cameras are not synchronized with each other (at 30 fps a frame lasts 33 ms). The model is
-told the real times through the text labels (stage ⑤), rounded to 0.1 s.
+told the real times through the text labels (stage (5)), rounded to 0.1 s.
 
 Result, in loader order (cameras 0, 1, 2, 3, 5, 6, each oldest → newest):
 
@@ -126,7 +126,7 @@ Result, in loader order (cameras 0, 1, 2, 3, 5, 6, each oldest → newest):
 | `camera_indices` | int64 | `[22]` |
 | `absolute_timestamps` | int64 | `[22]` µs, clip-relative, real capture times |
 
-## ③ Ego history: 20 poses in the ego frame at t0
+## (3) Ego history: 20 poses in the ego frame at t0
 
 **Code:** `load_physical_aiavdataset`, lines 165–180.
 
@@ -144,14 +144,14 @@ speed at t0 7.63 m/s, heading 1.9 s ago −0.19° relative to now (driving strai
 **Not loaded:** future poses (the README demo never sees the answer), camera calibration.
 The study scripts load the logged future separately, only to plot and score.
 
-## ④ The sample dict, validation and order
+## (4) The sample dict, validation and order
 
 `load_physical_aiavdataset` returns:
 
 | key | value |
 |---|---|
-| `image_frames`, `camera_indices`, `absolute_timestamps` | from ② |
-| `ego_history_xyz` `[1, 20, 3]`, `ego_history_rot` `[1, 20, 3, 3]` | from ③ |
+| `image_frames`, `camera_indices`, `absolute_timestamps` | from (2) |
+| `ego_history_xyz` `[1, 20, 3]`, `ego_history_rot` `[1, 20, 3, 3]` | from (3) |
 | `nav_text` | `["Turn right in 30m"]` — must be supplied; the dataset has no route text |
 | `camera_pixel_bounds` | `{1: (163840, 196608), 6: (…), 0/2/3/5: (81920, 98304)}` |
 | `clip_id`, `t0_us`, `provenance` (dataset, clip, t0, revision), `input_profile` `"camera_subsampled"` | bookkeeping |
@@ -165,7 +165,7 @@ loader order.
 **You can build this dict yourself** (another dataset, your own car): the contract is the table
 above. `prepare_model_inputs` does not care where the frames came from.
 
-## ⑤ Messages: the chat conversation
+## (5) Messages: the chat conversation
 
 **Code:** [`build_conversation`](../src/alpamayo2_edge/chat_template.py#L64),
 [`_image_content`](../src/alpamayo2_edge/chat_template.py#L35).
@@ -183,7 +183,7 @@ above. `prepare_model_inputs` does not care where the frames came from.
 relative to the **newest front-telephoto frame** (here −0.011 s from t0), formatted with one
 decimal (`z` flag turns −0.0 into 0.0). So "0.0s" means "the newest frame", not exactly t0.
 
-## ⑥ Chat template
+## (6) Chat template
 
 `processor.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=False)`
 renders the checkpoint's own `chat_template.jinja`: 2,519 characters with **one**
@@ -192,7 +192,7 @@ renders the checkpoint's own `chat_template.jinja`: 2,519 characters with **one*
 does not end with the empty think block, because the model was trained to write its driving
 reasoning right after it.
 
-## ⑦ Resize: per-camera pixel budget
+## (7) Resize: per-camera pixel budget
 
 **Code:** [`_tokenize_messages`](../src/alpamayo2_edge/helper.py#L87), lines 111–117.
 
@@ -209,7 +209,7 @@ comes later (resizing in uint8 matches training).
 How 320 × 576 comes out: 1080 × 1920 = 2.07 M px > 196,608, so scale by
 √(2.07 M / 196,608) ≈ 3.25 → 332 × 591 → round down to multiples of 32 → 320 × 576.
 
-## ⑧ Processor: tokens and patches
+## (8) Processor: tokens and patches
 
 The processor is called with `do_resize=False, do_rescale=False, do_normalize=False` (the
 helper already resized, and normalizes itself afterwards):
@@ -244,7 +244,7 @@ x = x.permute(0, 2, 4, 1, 3, 5, 6).reshape(h * 16, w * 16, 3)          # [320, 5
 img = ((x * 0.5 + 0.5) * 255).round().clamp(0, 255).to(torch.uint8)
 ```
 
-## ⑨ Ego history tokens (inside the model)
+## (9) Ego history tokens (inside the model)
 
 `prepare_model_inputs` returns the history as `[1, 1, 20, 3]` / `[1, 1, 20, 3, 3]` (batch,
 trajectory group, poses). At the start of `sample_trajectories_from_data`,
@@ -254,14 +254,14 @@ trajectory group, poses). At the start of `sample_trajectories_from_data`,
 `<|traj_history|>` slots (prompt positions 3161–3217) with `masked_scatter`. Measured bins:
 first `[583, 499, 500]`, last `[595, 499, 500]` (≈ 0.67 → 0.76 m per 0.1 s forward).
 
-## ⑩ What the model receives, and what happens next
+## (10) What the model receives, and what happens next
 
 ```
 data = {"tokenized_data": {input_ids, attention_mask, mm_token_type_ids, pixel_values, image_grid_thw},
         "ego_history_xyz": [1, 1, 20, 3], "ego_history_rot": [1, 1, 20, 3, 3]}
 ```
 
-Inside the model: fuse history tokens (⑨) → vision tower on `pixel_values` (per image) →
+Inside the model: fuse history tokens (9) → vision tower on `pixel_values` (per image) →
 projector merges each 4 consecutive rows into one 2048-d token (11,568 → 2,892) → those
 replace the 2,892 `<|image_pad|>` embeddings → M-RoPE positions → prefill → reasoning →
 expert. See [03](03_INFERENCE_WALKTHROUGH.md).
@@ -282,9 +282,9 @@ already fused, `traj_data.ego_history_*`); `prompt.txt` = the decoded prompt wit
 tokens; `output.json` records the clip, t0, route and dataset revision.
 
 **Caches used by the study scripts** (not part of the repo's workflow):
-`tmp/sample_cache/drive_<clip>_<t0>.pt` stores the ④ dict (137 MB each) so debugger restarts
+`tmp/sample_cache/drive_<clip>_<t0>.pt` stores the (4) dict (137 MB each) so debugger restarts
 skip streaming; the demo videos wrap the SDK so each clip's videos are fetched once and every
-0.1 s tick re-runs ②–⑧ from memory (inputs verified identical to a fresh load).
+0.1 s tick re-runs (2)–(8) from memory (inputs verified identical to a fresh load).
 
 ## Things that bite
 
@@ -298,7 +298,7 @@ skip streaming; the demo videos wrap the SDK so each clip's videos are fetched o
 5. **Order matters.** Frames must be camera-major then by time; the time labels, the pad runs in
    `input_ids` and the rows of `pixel_values` all follow that order. `canonicalize_sample`
    enforces it.
-6. **CPU cost:** stages ⑦–⑧ take ~1.4 s on this machine (resizing 22 full-HD frames), more than
+6. **CPU cost:** stages (7)–(8) take ~1.4 s on this machine (resizing 22 full-HD frames), more than
    the accelerated model call ([05](05_ACCELERATION.md)).
 
 ## Debugging it (config 3-3b)

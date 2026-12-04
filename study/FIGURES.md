@@ -106,6 +106,52 @@ Paired per clip (below the diagonal = the model's own reasoning beat the forced 
 
 ![rl toy](outputs/rl_toy.png)
 
+## Held-out validation and camera intrinsics (3-11a … 3-11c, [14](14_CAMERA_INTRINSICS.md))
+
+Edge on 48 held-out samples of NVIDIA's challenging-scenarios set:
+
+![validation](outputs/intrinsics/validation_bev.png)
+
+The same scene through other lenses (front camera as the model saw it, with its plan):
+
+![lens gallery](outputs/intrinsics/variants_gallery.png)
+![lens effects](outputs/intrinsics/sweep_effects.png)
+![focal curve](outputs/intrinsics/focal_curve.png)
+
+<video src="outputs/intrinsics/videos/lens_70422b70_074.mp4" controls width="960"></video>
+
+![lens video](outputs/intrinsics/videos/lens_70422b70_074_poster.jpg)
+
+## Camera placement and layout (3-12a … 3-12c, [15](15_CAMERA_PLACEMENT_AND_CONFIGS.md))
+
+![placement gallery](outputs/intrinsics/placement_gallery.png)
+![placement effects](outputs/intrinsics/placement_effects.png)
+![fleet variation](outputs/intrinsics/fleet_camera_variation.png)
+
+<video src="outputs/intrinsics/videos/placement_abc6f82b_108.mp4" controls width="960"></video>
+
+![placement video](outputs/intrinsics/videos/placement_abc6f82b_108_poster.jpg)
+
+## Closed loop in AlpaSim: baseline, GRPO training, before vs after (5a–5j, [12](12_CLOSED_LOOP_RL.md), [13](13_CLOSED_LOOP_RL_REPORT.md))
+
+The baseline failure: off-road at a lane that becomes a right-turn lane (top), on the road (bottom).
+
+![baseline failure](outputs/closed_loop/report/hard_scene_baseline_frames.png)
+
+GRPO training (exploration rollouts): the failing scene's on-road share rises; a training
+scene drifts from the logged path (the learned left bias).
+
+![training](outputs/closed_loop/report/training_curves.png)
+
+Closed-loop evaluation along the run, against the expert's weight change:
+
+![checkpoints](outputs/closed_loop/report/checkpoints.png)
+
+Release vs final policy, per scene, and a held-out scene the trained policy now leaves the road on:
+
+![per scene](outputs/closed_loop/report/per_scene.png)
+![held-out after RL](outputs/closed_loop/report/heldout_7cccce33_before_after.png)
+
 ## Edge vs Alpamayo 1.5 on the same clips (3-7c)
 
 Paired scatter (below the diagonal = Edge better on that clip) and route sensitivity.

@@ -11,7 +11,7 @@
   "configurations": [
     // ─────────────────────────── 0. SETUP ───────────────────────────
     {
-      "name": "0a. Env check (versions, GPUs, FA2, checkpoint, HF access)",
+      "name": "0a - Env check (versions, GPUs, FA2, checkpoint, HF access)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/00_env_check.py",
@@ -31,7 +31,7 @@
     },
     {
       // README "Download the model for local use": pinned revision, 5.32 GB into .work/.
-      "name": "0b. Download weights -> .work/Alpamayo2-Edge (pinned revision)",
+      "name": "0b - Download weights -> .work/Alpamayo2-Edge (pinned revision)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/download_weights.py",
@@ -48,7 +48,7 @@
     },
     {
       // README "Tests" with the checkpoint: 158 tests, including the CUDA-graph ones (needs FA2).
-      "name": "0c. Tests: pytest with checkpoint",
+      "name": "0c - Tests - pytest with checkpoint",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -67,7 +67,7 @@
       }
     },
     {
-      "name": "0d. Tests: one file (the open test file)",
+      "name": "0d - Tests - one file (the open test file)",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -90,7 +90,7 @@
     {
       // README "Sampling settings": the navigation example on the local checkpoint.
       // -> outputs/local-model/<clip>_<t0>/{output.json, output.safetensors, packed.safetensors, prompt.txt}
-      "name": "1a. CLI: navigation example, local weights (1 CoT, 1 trajectory)",
+      "name": "1a - CLI - navigation example, local weights (1 CoT, 1 trajectory)",
       "type": "debugpy",
       "request": "launch",
       "module": "alpamayo2_edge.inference",
@@ -114,7 +114,7 @@
     },
     {
       // README "Sampling settings": six independent CoTs, each with its own trajectory.
-      "name": "1b. CLI: six candidates (--num-traj-samples 6)",
+      "name": "1b - CLI - six candidates (--num-traj-samples 6)",
       "type": "debugpy",
       "request": "launch",
       "module": "alpamayo2_edge.inference",
@@ -139,7 +139,7 @@
     },
     {
       // README "Accelerated inference": torch.compile + CUDA graphs (first call compiles ~70 s).
-      "name": "1c. CLI: accelerated (--accel tuned, FA2)",
+      "name": "1c - CLI - accelerated (--accel tuned, FA2)",
       "type": "debugpy",
       "request": "launch",
       "module": "alpamayo2_edge.inference",
@@ -165,7 +165,7 @@
     },
     {
       // README "For a local checkpoint and an explicitly selected clip". Edit the clip/nav here.
-      "name": "1d. CLI: explicit clip / t0 / nav text",
+      "name": "1d - CLI - explicit clip / t0 / nav text",
       "type": "debugpy",
       "request": "launch",
       "module": "alpamayo2_edge.inference",
@@ -190,7 +190,7 @@
     },
     {
       // Same as 1a with the FlashAttention-2 backend for the VLM and the expert.
-      "name": "1e. CLI: FlashAttention-2 backend (--attn-implementation flash_attention_2)",
+      "name": "1e - CLI - FlashAttention-2 backend (--attn-implementation flash_attention_2)",
       "type": "debugpy",
       "request": "launch",
       "module": "alpamayo2_edge.inference",
@@ -215,7 +215,7 @@
     {
       // README's very first command: HF repo id + immutable revision. NOTE: downloads another
       // 5.3 GB copy into ~/.cache/huggingface (the local configs above avoid that).
-      "name": "1f. CLI: from the Hub (nvidia/Alpamayo2-Edge @ pinned revision)",
+      "name": "1f - CLI - from the Hub (nvidia/Alpamayo2-Edge @ pinned revision)",
       "type": "debugpy",
       "request": "launch",
       "module": "alpamayo2_edge.inference",
@@ -238,7 +238,7 @@
       }
     },
     {
-      "name": "1g. CLI: --help",
+      "name": "1g - CLI - --help",
       "type": "debugpy",
       "request": "launch",
       "module": "alpamayo2_edge.inference",
@@ -258,7 +258,7 @@
       // 22-frame grid, six CoTs + BEV, accelerated rerun, freeform VQA.
       // -> study/outputs/inference_executed.ipynb + notebook_fig*.png
       // For interactive Jupyter use the task "notebook: jupyter lab".
-      "name": "2a. Notebook: execute inference.ipynb headless (local weights)",
+      "name": "2a - Notebook - execute inference.ipynb headless (local weights)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/run_notebook.py",
@@ -281,7 +281,7 @@
     // ─────────────────────────── 3. STUDY SCRIPTS (in session order) ───────────────────────────
     {
       // Session 1. The notebook demo as a script + where candidate diversity comes from.
-      "name": "3-1. Demo: 22 cameras, 6 candidates, BEV vs logged path, diversity split",
+      "name": "3-1 - Demo - 22 cameras, 6 candidates, BEV vs logged path, diversity split",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/06_demo_bev.py",
@@ -307,7 +307,7 @@
       // Companion to 3-1: the same call (6 candidates, seed 43) with every stage's shapes,
       // cache sizes, masks and timings recorded by wrapping the model's own methods.
       // -> study/outputs/pipeline_trace.json; the doc is study/12_PIPELINE_3-1.md.
-      "name": "3-1b. Trace: pipeline 3-1 stage by stage (shapes, KV cache, masks, timings)",
+      "name": "3-1b - Trace - pipeline 3-1 stage by stage (shapes, KV cache, masks, timings)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/19_pipeline_trace.py",
@@ -328,7 +328,7 @@
     },
     {
       // Session 2. Parameter tree, per-layer shapes, tokenizer layout, KV contract.
-      "name": "3-2. Anatomy: where the 2.65 B parameters live",
+      "name": "3-2 - Anatomy - where the 2.65 B parameters live",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/01_anatomy.py",
@@ -348,7 +348,7 @@
     },
     {
       // Session 3. 22 images + 20 poses + nav -> 3,261 tokens; history bins; M-RoPE positions.
-      "name": "3-3. Prompt & tokens: the 3,261-token sequence",
+      "name": "3-3 - Prompt & tokens - the 3,261-token sequence",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/02_prompt_and_tokens.py",
@@ -368,7 +368,7 @@
     {
       // Session 3b. Dataset -> frames/poses -> chat prompt -> resized patches, every stage checked.
       // Write-up: study/10_DATA_WORKFLOW.md
-      "name": "3-3b. Data workflow: clip id -> model inputs, stage by stage",
+      "name": "3-3b - Data workflow - clip id -> model inputs, stage by stage",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/15_data_workflow.py",
@@ -386,9 +386,26 @@
       }
     },
     {
+      // Picture: 20 history poses -> 19 steps -> 57 number-words. CPU, seconds. study/outputs/history_tokens.png
+      "name": "3-3c - History trajectory tokens - a picture (20 poses -> 57 tokens)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/23_history_tokens_figure.py",
+      "presentation": { "group": "3-study", "order": 3 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": ""
+      }
+    },
+    {
       // Session 4. THE central one: nine explicit stages, each checked bit-exact vs the library.
       // Good breakpoints: the decode loop ([7]) and the Euler loop ([8]).
-      "name": "3-4. Walkthrough: one call unrolled, bit-exact vs library",
+      "name": "3-4 - Walkthrough - one call unrolled, bit-exact vs library",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/04_walkthrough.py",
@@ -408,7 +425,7 @@
     },
     {
       // Session 5a. Course vs yaw heading, (accel, curvature), discrete tokens, bf16 constants. No GPU.
-      "name": "3-5a. Action space: course heading, unicycle, round trips",
+      "name": "3-5a - Action space - course heading, unicycle, round trips",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/03_action_space.py",
@@ -426,7 +443,7 @@
     },
     {
       // Session 5b. Decoded x_t along the 10 Euler steps; 1..50-step sweep.
-      "name": "3-5b. Flow matching: noise -> plan, step-count sweep",
+      "name": "3-5b - Flow matching - noise -> plan, step-count sweep",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/05_flow_matching.py",
@@ -448,7 +465,7 @@
       // Session 5c. Hand-written reasoning forced into the cache, images/route/noise fixed:
       // does the trajectory follow the text? (stop: yes; turn left / go straight: no)
       // Write-up: study/09_REASONING_ACTION_STUDY.md
-      "name": "3-5c. CoT intervention: does the trajectory follow the reasoning?",
+      "name": "3-5c - CoT intervention - does the trajectory follow the reasoning?",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/13_cot_intervention.py",
@@ -470,7 +487,7 @@
       // Session 5c follow-up: reasoning phrased like a route ('Turn left in 20m.') against
       // three routes, one of which names no direction ('Continue straight').
       // Write-up: study/09_REASONING_ACTION_STUDY.md
-      "name": "3-5d. CoT intervention grid: route-style reasoning x 3 routes",
+      "name": "3-5d - CoT intervention grid - route-style reasoning x 3 routes",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/13_cot_intervention.py",
@@ -494,7 +511,7 @@
     {
       // Speed words in the forced reasoning: only 'stop' moves the plan.
       // Write-up: study/09_REASONING_ACTION_STUDY.md
-      "name": "3-5e. CoT intervention: speed words (slow down / speed up / stop) x 3 routes",
+      "name": "3-5e - CoT intervention - speed words (slow down / speed up / stop) x 3 routes",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/13_cot_intervention.py",
@@ -518,7 +535,7 @@
     {
       // Which part of the stop sentence matters: the command or the reason?
       // Write-up: study/09_REASONING_ACTION_STUDY.md
-      "name": "3-5f. CoT intervention: stop command vs hazard vs yield",
+      "name": "3-5f - CoT intervention - stop command vs hazard vs yield",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/13_cot_intervention.py",
@@ -544,7 +561,7 @@
     {
       // Attention mass of the 64 action tokens by input segment (eager attention, 28 layers x 10 steps).
       // Method, results and breakpoints: study/08_EXPERT_ATTENTION.md
-      "name": "3-5g. Expert attention: where the flow-matching expert looks",
+      "name": "3-5g - Expert attention - where the flow-matching expert looks",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/14_expert_attention.py",
@@ -566,7 +583,7 @@
       // How much does the reasoning help? 21 clips x (own CoT | forced <NOMINAL> | forced empty),
       // matched noise seeds. Needs study/outputs/eval_oracle_k6.json from 3-7a.
       // Method, results and breakpoints: study/09_REASONING_ACTION_STUDY.md section 7
-      "name": "3-5h. Reasoning ablation: own CoT vs <NOMINAL> vs empty (21 clips)",
+      "name": "3-5h - Reasoning ablation - own CoT vs <NOMINAL> vs empty (21 clips)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/16_reasoning_ablation.py",
@@ -586,7 +603,7 @@
     },
     {
       // Session 6a. Same scene, four route sentences.
-      "name": "3-6a. Navigation ablation: right / left / straight / stop",
+      "name": "3-6a - Navigation ablation - right / left / straight / stop",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/07_nav_ablation.py",
@@ -605,7 +622,7 @@
     },
     {
       // Session 6b. The same weights as a VLM: 24 frames + a question, greedy.
-      "name": "3-6b. VQA: freeform questions about the scene",
+      "name": "3-6b - VQA - freeform questions about the scene",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/08_vqa.py",
@@ -625,7 +642,7 @@
     {
       // Session 7. 21 clips (incl. the Alpamayo 1.5 test clip), oracle route text, ADE/minADE.
       // Streams 6 camera videos per clip on first run (~1 min/clip), cached in tmp/sample_cache.
-      "name": "3-7a. Eval: 21 clips, oracle route, 6 candidates",
+      "name": "3-7a - Eval - 21 clips, oracle route, 6 candidates",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/10_eval_multiclip.py",
@@ -645,7 +662,7 @@
     },
     {
       // Session 7, control: same clips, every route replaced by one fixed sentence.
-      "name": "3-7b. Eval: same clips, fixed route text (what the route is worth)",
+      "name": "3-7b - Eval - same clips, fixed route text (what the route is worth)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/10_eval_multiclip.py",
@@ -667,7 +684,7 @@
     {
       // Session 7, head-to-head: paired comparison with Alpamayo 1.5 on the same 21 clips.
       // Needs 3-7a, 3-7b here and config "29." in ~/Desktop/alpamayo1.5 (its own venv) first.
-      "name": "3-7c. Compare: Edge vs Alpamayo 1.5, same clips (paired)",
+      "name": "3-7c - Compare - Edge vs Alpamayo 1.5, same clips (paired)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/11_compare_with_a15.py",
@@ -681,7 +698,7 @@
     },
     {
       // Session 8. Eager vs --accel tuned vs FA2; stage split; peak memory.
-      "name": "3-8. Latency & VRAM: eager vs accel vs FA2",
+      "name": "3-8 - Latency & VRAM - eager vs accel vs FA2",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/09_latency_vram.py",
@@ -702,7 +719,7 @@
     },
     {
       // Regenerates study/diagrams/alpamayo2_edge_architecture.svg from study/outputs/anatomy.json.
-      "name": "3-9. Diagram: regenerate the architecture SVG",
+      "name": "3-9 - Diagram - regenerate the architecture SVG",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/make_architecture_svg.py",
@@ -717,7 +734,7 @@
     {
       // RL in miniature, CPU only (~10 s): a 3-weight planner trained by imitation, then by
       // sample -> score -> push toward the better-than-average plans. study/11_RL_EXPLAINED.md
-      "name": "3-10. RL in miniature: imitation vs reward training (CPU)",
+      "name": "3-10 - RL in miniature - imitation vs reward training (CPU)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/17_rl_toy.py",
@@ -735,7 +752,7 @@
     {
       // The math behind the RL update: how -advantage * log p(plan) moves each plan's probability.
       // CPU, instant. study/11_RL_EXPLAINED.md section 6
-      "name": "3-10b. RL math: advantage x log p, one plan / one group / any model (CPU)",
+      "name": "3-10b - RL math - advantage x log p, one plan / one group / any model (CPU)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/18_advantage_math.py",
@@ -751,11 +768,182 @@
       }
     },
 
+    {
+      // challenging_scenarios (held out), 6 cameras re-rendered per lens variant. study/14_CAMERA_INTRINSICS.md. ~45 min first run.
+      "name": "3-11a - Camera intrinsics - held-out validation + lens sweep (48 samples x 11 variants)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/19_intrinsics_sweep.py",
+      "args": ["--n-samples", "48", "--candidates", "6"],
+      "presentation": { "group": "3-study", "order": 15 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Same as 3-11a on 2 samples: for stepping through the re-rendering and the metrics.
+      "name": "3-11b - Camera intrinsics - quick look (2 samples, 4 variants)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/19_intrinsics_sweep.py",
+      "args": ["--n-samples", "2", "--candidates", "2", "--variants", "raw", "identity", "focal_0.80", "focal_1.25"],
+      "presentation": { "group": "3-study", "order": 16 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Which camera carries the zoom (distance) and yaw (heading) effects: the telephoto. ~13 min once cached.
+      "name": "3-11d - Camera intrinsics - which camera carries the effect (zoom and yaw per camera group)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/19_intrinsics_sweep.py",
+      "args": ["--tag", "attribution", "--n-samples", "48", "--candidates", "6", "--variants", "raw", "front_focal_1.25", "tele_focal_1.25", "front_tele_focal_1.25", "sides_focal_1.25", "focal_1.25", "front_yaw_left_2", "wide_yaw_left_2", "tele_yaw_left_2"],
+      "presentation": { "group": "3-study", "order": 17 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Picks 3 samples from sweep.json (run 3-11a first). Writes study/outputs/intrinsics/videos/.
+      "name": "3-11c - Camera intrinsics - videos (same scene through 4 lenses)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/20_intrinsics_video.py",
+      "args": ["--n", "3", "--sweep-tag", "sweep", "--prefix", "lens", "--variants", "raw", "focal_0.80", "focal_1.25", "pinhole"],
+      "presentation": { "group": "3-study", "order": 17 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+
+    {
+      // Pitch/yaw/roll re-rendered exactly, missing and swapped cameras. study/15_CAMERA_PLACEMENT_AND_CONFIGS.md
+      "name": "3-12a - Camera placement - mounting rotations and layouts (48 held-out samples)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/19_intrinsics_sweep.py",
+      "args": ["--set", "placement", "--tag", "placement", "--n-samples", "48", "--candidates", "6"],
+      "presentation": { "group": "3-study", "order": 18 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Observational: front camera height/position per held-out sample vs minADE. Needs 3-11a first.
+      "name": "3-12b - Camera placement - the fleet's own mounting variation vs error (CPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/21_fleet_camera_variation.py",
+      "args": [],
+      "presentation": { "group": "3-study", "order": 19 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Picks 2 samples from placement.json (run 3-12a first).
+      "name": "3-12c - Camera placement - videos (pitch, swapped, missing cameras)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/20_intrinsics_video.py",
+      "args": ["--n", "2", "--sweep-tag", "placement", "--prefix", "placement", "--variants", "raw", "pitch_down_5", "swap_front_tele", "front_black"],
+      "presentation": { "group": "3-study", "order": 20 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+
+    {
+      // Expert-only fine-tuning: swap in the GRPO-trained expert; VLM weights and reasoning stay identical.
+      // study/16_FINE_TUNING_THE_EXPERT.md. Needs the GRPO checkpoint (5d) and the sweep samples (3-11a).
+      "name": "3-13 - Fine-tuning - what an expert-only change does to reasoning and plans",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/22_expert_only_finetune_check.py",
+      "presentation": { "group": "3-study", "order": 21 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+
     // ─────────────────────────── 4. DEMO VIDEOS (study/outputs/videos/) ───────────────────────────
     {
       // One inference per 0.1 s over the whole clip (180 ticks, ~6 min): 6 cameras with the
       // projected plans, BEV, live reasoning. Edit --clip-id for another clip.
-      "name": "4a. Video: drive-along, README clip (6 cameras + BEV + reasoning)",
+      "name": "4a - Video - drive-along, README clip (6 cameras + BEV + reasoning)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/12_demo_videos.py",
@@ -777,7 +965,7 @@
     },
     {
       // Oracle route vs the same sentence with left/right swapped, side by side.
-      "name": "4b. Video: route steering split-screen, README clip",
+      "name": "4b - Video - route steering split-screen, README clip",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/12_demo_videos.py",
@@ -800,7 +988,7 @@
     },
     {
       // One tick, six candidates: the 10 Euler steps animated from noise to the plans.
-      "name": "4c. Video: flow matching, noise -> plan",
+      "name": "4c - Video - flow matching, noise -> plan",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/study/scripts/12_demo_videos.py",
@@ -819,9 +1007,292 @@
       }
     },
 
+    // ─────────────────────────── 5. CLOSED LOOP: AlpaSim eval + GRPO (study/12_CLOSED_LOOP_RL.md) ───────────────────────────
+    // Runs in AlpaSim's venv (~/Desktop/alpasim/.venv) with this repo first on PYTHONPATH; GPU 0 by UUID
+    // (your ~/.bashrc reorders CUDA_VISIBLE_DEVICES). The script launches alpasim_wizard itself.
+    {
+      // Eval == library (bit-exact), expert-only gradients, SDE exploration, GRPO sign check. ~3 min.
+      "name": "5a - Closed loop - offline policy checks (no simulator)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/check_policy.py",
+      "args": [],
+      "presentation": { "group": "5-closed-loop", "order": 1 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Mini GRPO, the whole 5d loop at small scale (~14 min unpaused, 3 iterations of ~4.5 min):
+      // the scene where the release fails (rollouts split on-road / off-road -> non-zero update),
+      // 4 rollouts x 20 planning calls (4 s), lr 1e-4. After each update a "probe" re-plans one
+      // fixed moment (call 10 of the first rollout, same seed) and logs how far the plan moved.
+      // Walk through iteration 0 in the debugger, then disable breakpoints and let 1-2 run.
+      // --stall-s 7200: pause up to 2 h (AlpaSim has no deadline on driver calls; it just waits).
+      // Writes study/outputs/closed_loop/smoke/ (fresh log each run; latest.pt + iter_002.pt, 2.4 GB each).
+      // --video: one front-camera video per rollout in smoke/sims/iter_XXX/rollouts/<scene>/<rollout>/,
+      // listed with each rollout's reward in the log and in train_log.jsonl ("rollouts").
+      "name": "5b - Closed loop - mini GRPO (failing scene, 3 iterations, probe)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/run_closed_loop.py",
+      "args": ["train", "--tag", "smoke", "--scenes-file", "study/closed_loop/scenes/smoke.txt", "--rollouts", "4", "--policy-steps", "20", "--scenes-per-iter", "1", "--iterations", "3", "--lr", "1e-4", "--dist-weight", "0.1", "--noise-level", "1.5", "--probe-at", "10", "--stall-s", "7200", "--video"],
+      "presentation": { "group": "5-closed-loop", "order": 2 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Closed-loop baseline: ODE sampling, 8 s per rollout, with videos. ~45 min.
+      "name": "5c - Closed loop - evaluate the released Edge (12 scenes x 4)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/run_closed_loop.py",
+      "args": ["eval", "--tag", "eval_before", "--scenes-file", "study/closed_loop/scenes/screen12.txt", "--rollouts", "4", "--policy-steps", "40", "--video"],
+      "presentation": { "group": "5-closed-loop", "order": 3 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Closed-loop GRPO (AlpaGym progress_safety reward, 6 rollouts per scene). Hours; --resume continues.
+      "name": "5d - Closed loop - GRPO training of the expert",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/run_closed_loop.py",
+      "args": ["train", "--tag", "grpo", "--scenes-file", "study/closed_loop/scenes/train.txt", "--rollouts", "6", "--policy-steps", "24", "--scenes-per-iter", "2", "--iterations", "60", "--lr", "5e-5", "--noise-level", "1.5", "--dist-weight", "0.1", "--max-hours", "9", "--resume"],
+      "presentation": { "group": "5-closed-loop", "order": 4 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Same protocol as 5c with the trained expert loaded.
+      "name": "5e - Closed loop - evaluate the GRPO checkpoint (12 scenes x 4)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/run_closed_loop.py",
+      "args": ["eval", "--tag", "eval_after", "--scenes-file", "study/closed_loop/scenes/screen12.txt", "--rollouts", "4", "--policy-steps", "40", "--video", "--concurrent", "2", "--checkpoint", "${workspaceFolder}/study/outputs/closed_loop/grpo/final.pt"],
+      "presentation": { "group": "5-closed-loop", "order": 5 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+    {
+      // Tables with bootstrap CIs, training curves, per-scene bars -> study/outputs/closed_loop/report/
+      "name": "5f - Closed loop - before/after report figures",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/make_report.py",
+      "args": ["--before", "eval_before", "--after", "eval_after", "--train", "grpo", "--train-scenes", "study/closed_loop/scenes/train.txt", "--noise-baseline", "screen_baseline", "--marks", "8:lr 1e-4;25:balanced;27:dist 0.1"],
+      "presentation": { "group": "5-closed-loop", "order": 6 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944",
+        "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
+        "TOKENIZERS_PARALLELISM": "false",
+        "PYDEVD_WARN_SLOW_RESOLVE_TIMEOUT": "100000"
+      }
+    },
+
+    {
+      // Same protocol as 5c/5e; 2 concurrent rollouts so the renderer fits next to the driver.
+      "name": "5g - Closed loop - evaluate an intermediate checkpoint (iter_014)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/run_closed_loop.py",
+      "args": ["eval", "--tag", "eval_iter014", "--scenes-file", "study/closed_loop/scenes/screen12.txt", "--rollouts", "4", "--policy-steps", "40", "--video", "--concurrent", "2", "--checkpoint", "${workspaceFolder}/study/outputs/closed_loop/grpo/iter_014.pt"],
+      "presentation": { "group": "5-closed-loop", "order": 7 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944"
+      }
+    },
+    {
+      // Incident rate, distance to log and reward against the expert's weight change -> report/checkpoints.png
+      "name": "5h - Closed loop - metrics vs training progress (all evaluated checkpoints)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/checkpoint_curve.py",
+      "args": [],
+      "presentation": { "group": "5-closed-loop", "order": 8 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944"
+      }
+    },
+    {
+      // Rank scenes by baseline incidents and reward spread -> scenes/train.txt, heldout.txt
+      "name": "5i - Closed loop - pick training scenes from a baseline run",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/select_train_scenes.py",
+      "args": ["--screen", "screen_baseline", "--n", "4"],
+      "presentation": { "group": "5-closed-loop", "order": 9 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944"
+      }
+    },
+    {
+      // When AlpaSim died after most rollouts (eval_after lost 1 of 48 to a renderer OOM).
+      "name": "5j - Closed loop - rebuild an eval summary from per-rollout metrics",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/run_closed_loop.py",
+      "args": ["summarize", "--tag", "eval_after", "--scenes-file", "study/closed_loop/scenes/screen12.txt", "--rollouts", "4", "--policy-steps", "40", "--checkpoint", "${workspaceFolder}/study/outputs/closed_loop/grpo/final.pt"],
+      "presentation": { "group": "5-closed-loop", "order": 10 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944"
+      }
+    },
+
+    {
+      // The final policy on the 4 training scenes with the training-time SDE sampler (no gradients):
+      // isolates the train/eval sampling mismatch. study/13_CLOSED_LOOP_RL_REPORT.md section 4.
+      "name": "5k - Closed loop - evaluate the GRPO policy with the SDE sampler (training scenes)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/run_closed_loop.py",
+      "args": ["eval", "--tag", "eval_after_sde", "--scenes-file", "study/closed_loop/scenes/train.txt", "--rollouts", "4", "--policy-steps", "40", "--concurrent", "2", "--sde-eval", "--noise-level", "1.5", "--checkpoint", "${workspaceFolder}/study/outputs/closed_loop/grpo/final.pt"],
+      "presentation": { "group": "5-closed-loop", "order": 11 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944"
+      }
+    },
+
+    {
+      "name": "5l - Closed loop - the failing scene with AlpaSim's Edge preset (10 Hz, 6 candidates, hood, V5 nav)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/run_closed_loop.py",
+      "args": ["eval", "--tag", "diag_official", "--scenes-file", "study/closed_loop/scenes/smoke.txt", "--rollouts", "8", "--policy-steps", "80", "--official", "--concurrent", "2", "--video"],
+      "presentation": { "group": "5-closed-loop", "order": 12 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944"
+      }
+    },
+    {
+      "name": "5m - Closed loop - compare runs drive by drive (off-road, drift, reasoning)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/closed_loop/diag_compare.py",
+      "args": ["diag_base", "diag_official", "diag_10hz", "diag_cand6", "diag_hood", "diag_nominal", "--scene", "39973d65"],
+      "presentation": { "group": "5-closed-loop", "order": 13 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${userHome}/Desktop/alpasim/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study:${workspaceFolder}/study/scripts",
+        "CUDA_VISIBLE_DEVICES": "GPU-21a560c3-0d65-b2ac-0e12-0a1b0a21f944"
+      }
+    },
+
+    // ─────────────────────────── 6. CLOSED-LOOP THEORY ───────────────────────────
+    {
+      "name": "6a - Toy - open loop vs closed loop (BC, DAgger, GRPO; CPU, seconds)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/study/scripts/24_closed_loop_gap_toy.py",
+      "presentation": { "group": "6-closed-loop-theory", "order": 1 },
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src:${workspaceFolder}/study/scripts"
+      }
+    },
+
     // ─────────────────────────── 9. GENERIC ───────────────────────────
     {
-      "name": "9. Python: current file",
+      "name": "9 - Python - current file",
       "type": "debugpy",
       "request": "launch",
       "program": "${file}",
@@ -837,6 +1308,25 @@
         "EDGE_MODEL": "${workspaceFolder}/.work/Alpamayo2-Edge",
         "TOKENIZERS_PARALLELISM": "false"
       }
+    },
+    {
+      // Free-form question about YOUR image file(s) -- same image + question
+      // as qwen35-lab/vlm.py, for side-by-side comparison. Edit args freely.
+      "name": "VQA: ask about an image (same as qwen35-lab)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo/ask_image.py",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": true,
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": { "PYTHONPATH": "${workspaceFolder}/src" },
+      "args": [
+        "${userHome}/Desktop/qwen35-lab/data/web/emergency_vehicle/emer_027.jpg",
+        "-p", "You are driving. Is an emergency vehicle approaching? What should you do?",
+        "-n", "256"
+      ]
     }
   ]
 }

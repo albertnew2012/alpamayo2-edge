@@ -1,0 +1,14 @@
+# 12 scenes: seeded random order (random.Random(0)) of AlpaSim's public_2601_eval_filtered suite,
+# keeping clips whose newest catalog artifact is 26.01 (a 26.04 artifact, clipgt-0fa7060f, failed to load in NRE 26.04)
+clipgt-82b313db-52dc-4162-aac5-176964731901
+clipgt-d7a656c2-3f78-41d9-bdb8-d5ef2e9504d9
+clipgt-97a2e621-a27b-4b87-9a58-b6b740fc1b4e
+clipgt-49d7436d-b1c2-4c49-a4d6-4c64f6f354a0
+clipgt-6fb661c5-8780-401d-9798-745ad08a66f5
+clipgt-39973d65-0c1a-4401-91a0-f0c389e15688
+clipgt-7cccce33-647f-4dfe-b643-eae78e6733de
+clipgt-c4a47034-032e-403e-8efd-a83c7dddde75
+clipgt-70e1ccff-a8af-4107-9f2c-f72d6eb33d66
+clipgt-4ce9f18b-d251-4bfc-a72d-58bac48fd525
+clipgt-04749bb9-9b37-495b-bed0-77f0e33ac7da
+clipgt-c7c58600-14c3-4be0-90b9-7a8341511be1

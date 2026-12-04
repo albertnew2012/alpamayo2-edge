@@ -20,14 +20,14 @@ the bit. Every stage is a place to put a breakpoint.
 
 | # | stage | code | output | time |
 |---|---|---|---|---|
-| 0 | inputs | `helper.prepare_model_inputs` (CPU) | `input_ids [1, 3261]`, `pixel_values [11568, 768]`, `image_grid_thw [22, 3]`, `mm_token_type_ids` | **1 365 ms** |
+| 0 | inputs | `helper.prepare_model_inputs` (CPU) | `input_ids [1, 3261]`, `pixel_values [11568, 768]`, `image_grid_thw [22, 3]`, `mm_token_type_ids` | **1365 ms** |
 | 1 | fuse history | `models.utils.fuse_traj_tokens` | 57 ids replaced (`131655, 131571, 131572, …`) | 0.5 ms |
 | 2 | vision tower | `vlm.model.visual(patches, grid_thw)` | `[11568, 1152]` fp32 | 144 ms |
 | 3 | projector | `vlm.model.projector` | `[2892, 2048]` | 4 ms |
 | 4 | scatter | `embed_tokens` + `masked_scatter` | `inputs_embeds [1, 3260, 2048]` | 0.4 ms |
 | 5 | M-RoPE | `vlm.model.get_rope_index` | `position_ids [3, 1, 3260]`, `rope_delta −2556` | 5 ms |
 | 6 | prefill | `vlm.model.language_model(...)` | cache 28 × `[1, 8, 3260, 128]` (357 MiB) | 139 ms |
-| 7 | decode | loop: `language_model` 1 token → `lm_head` → processors → `multinomial` | 23 tokens, cache 3 284 | 393 ms (17.1 ms/token) |
+| 7 | decode | loop: `language_model` 1 token → `lm_head` → processors → `multinomial` | 23 tokens, cache 3284 | 393 ms (17.1 ms/token) |
 | 8 | expert | 10 × (`action_in_proj` → `expert.expert` → `crop` → `action_out_proj` → Euler) | `x [1, 64, 2]` | 188 ms (18.8 ms/step) |
 | 9 | integrate | `action_space.action_to_traj` | `pred_xyz [1, 64, 3]`, `pred_rot [1, 64, 3, 3]` | 2 ms |
 
